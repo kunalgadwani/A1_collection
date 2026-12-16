@@ -30,9 +30,18 @@ function requireCustomer(req, res, next) {
   }
 }
 
+async function ensureUserId(user) {
+  if (!user.userId) {
+    user.userId = `A1U-${require("crypto").randomBytes(6).toString("hex").toUpperCase()}`;
+    await user.save();
+  }
+  return user;
+}
+
 function customerDetails(user) {
   return {
     id: user.id,
+    userId: user.userId,
     name: user.name,
     mobileNumber: user.mobileNumber,
     address: user.address,
@@ -65,6 +74,7 @@ router.post("/signup", async (req, res) => {
       address: address.trim(),
       password: hashedPassword
     });
+    await ensureUserId(user);
     const token = createToken({ sub: user.id, role: "user" });
     return res.status(201).json({
       success: true,
@@ -92,6 +102,7 @@ router.post("/user/login", async (req, res) => {
     if (!user || !(await bcrypt.compare(password, user.password))) {
       return res.status(401).json({ success: false, message: "Incorrect mobile number or password." });
     }
+    await ensureUserId(user);
     const token = createToken({ sub: user.id, role: "user" });
     return res.json({
       success: true,
@@ -110,6 +121,7 @@ router.get("/user/me", requireCustomer, async (req, res) => {
   try {
     const user = await User.findById(req.customerId);
     if (!user) return res.status(404).json({ success: false, message: "Customer account not found." });
+    await ensureUserId(user);
     return res.json({ success: true, user: customerDetails(user) });
   } catch (error) {
     console.error("Profile fetch error:", error.message);
@@ -141,6 +153,7 @@ router.patch("/user/me", requireCustomer, async (req, res) => {
       { new: true, runValidators: true }
     );
     if (!user) return res.status(404).json({ success: false, message: "Customer account not found." });
+    await ensureUserId(user);
 
     return res.json({ success: true, message: "Your account details have been updated.", user: customerDetails(user) });
   } catch (error) {
