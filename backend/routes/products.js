@@ -151,7 +151,7 @@ router.get("/", async (req, res, next) => {
 
 router.use(requireAdmin);
 
-router.get("/", async (req, res) => {
+router.get("/admin", async (req, res) => {
   try {
     const products = await ensureProductIds(await Product.find().sort({ createdAt: -1 }));
     res.json({ success: true, products });
