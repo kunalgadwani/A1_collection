@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import Image from "next/image";
 
 const categories = [
@@ -11,7 +12,24 @@ const categories = [
   { name: "Accessories", note: "The finishing touch", image: "/images/accessories.png" },
 ];
 
+const heroSlides = [
+  { image: "/images/hero-model.png", alt: "A1 Collection featured fashion look" },
+  { image: "/images/Hero_model2.jpg", alt: "A1 Collection featured fashion look 2" },
+  { image: "/images/Hero-model3.jpg", alt: "A1 Collection featured fashion look 3" },
+  { image: "/images/Hero-model4.jpg", alt: "A1 Collection featured fashion look 4" },
+];
+
 export default function Home() {
+  const [activeHero, setActiveHero] = useState(0);
+
+  useEffect(() => {
+    const slideshow = window.setInterval(() => {
+      setActiveHero((current) => (current + 1) % heroSlides.length);
+    }, 5000);
+
+    return () => window.clearInterval(slideshow);
+  }, []);
+
   return (
     <main className="storefront">
       <div className="announcement">
@@ -42,7 +60,18 @@ export default function Home() {
       </header>
 
       <section className="hero" aria-label="A1 Collection featured collection">
-        <Image className="hero-image" src="/images/hero-model.png" alt="A1 Collection featured fashion look" fill priority sizes="100vw" />
+        {heroSlides.map((slide, index) => (
+          <Image
+            key={slide.image}
+            className={`hero-image hero-slide${activeHero === index ? " hero-slide-active" : ""}`}
+            src={slide.image}
+            alt={slide.alt}
+            fill
+            priority={index === 0}
+            sizes="100vw"
+            aria-hidden={activeHero !== index}
+          />
+        ))}
         <div className="hero-shade" />
         <div className="hero-copy">
           <p className="eyebrow"><span /> THE NEW SEASON, YOUR WAY</p>
@@ -54,7 +83,7 @@ export default function Home() {
           </div>
           <div className="hero-note"><span className="note-line" /> CURATED WITH CARE. WORN YOUR WAY.</div>
         </div>
-        <div className="hero-index"><span>01</span> / 03</div>
+        <div className="hero-index"><span>{String(activeHero + 1).padStart(2, "0")}</span> / {String(heroSlides.length).padStart(2, "0")}</div>
         <div className="hero-side-label">A1 COLLECTION — EST. WITH LOVE</div>
       </section>
 
