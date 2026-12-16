@@ -89,7 +89,7 @@ export default function Home() {
         )}
         <div className="hero-next-preview" aria-label="Next featured look">
           <span className="hero-preview-label">UP NEXT</span>
-          <Image src={heroSlides[(activeHero + 1) % heroSlides.length].image} alt="Next A1 Collection featured fashion look" fill sizes="220px" />
+          <Image src={heroSlides[((incomingHero ?? activeHero) + 1) % heroSlides.length].image} alt="Next A1 Collection featured fashion look" fill sizes="220px" />
           <span className="hero-preview-count">{String(((activeHero + 1) % heroSlides.length) + 1).padStart(2, "0")} / 04</span>
         </div>
         <div className="hero-shade" />
