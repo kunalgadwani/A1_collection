@@ -10,6 +10,7 @@ export default function LoginPage() {
   const router = useRouter();
   const [mobileNumber, setMobileNumber] = useState("");
   const [password, setPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
 
@@ -44,7 +45,7 @@ export default function LoginPage() {
         <p className="auth-intro">Log in to continue your A1 experience.</p>
         <form className="auth-form" onSubmit={submit}>
           <label>Mobile number<input type="tel" autoComplete="tel" inputMode="tel" required value={mobileNumber} onChange={e => setMobileNumber(e.target.value)} placeholder="Your mobile number" /></label>
-          <label>Password<input type="password" autoComplete="current-password" required value={password} onChange={e => setPassword(e.target.value)} placeholder="Enter your password" /></label>
+          <label>Password<div className="password-input-wrap"><input type={showPassword ? "text" : "password"} autoComplete="current-password" required value={password} onChange={e => setPassword(e.target.value)} placeholder="Enter your password" /><button type="button" className="password-toggle" onClick={() => setShowPassword(value => !value)} aria-label={showPassword ? "Hide password" : "Show password"} aria-pressed={showPassword}>{showPassword ? "HIDE" : "SHOW"}</button></div></label>
           {error && <p className="auth-error" role="alert">{error}</p>}
           <button className="auth-primary" disabled={loading}>{loading ? "PLEASE WAIT..." : "LOG IN"} <span>↗</span></button>
         </form>
