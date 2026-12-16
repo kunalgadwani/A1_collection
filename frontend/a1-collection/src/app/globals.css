@@ -294,3 +294,23 @@ button,a,input{-webkit-tap-highlight-color:transparent}
 .auth-back{margin-top:25px;color:#aaa397;font-size:8px;letter-spacing:1.5px;}
 .auth-back:hover{color:#d9bb87;}
 @media(max-width:520px){.auth-page{padding:24px 16px}.auth-brand{margin:8px 0 30px}.auth-panel{padding:29px 23px}.account-panel{padding-top:37px;padding-bottom:37px;}}
+
+
+/* Customer account profile */
+.profile-panel{width:min(100%,560px)}
+.profile-heading{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:20px 0 17px;margin:2px 0 18px;border-top:1px solid rgba(198,165,106,.22);border-bottom:1px solid rgba(198,165,106,.22)}
+.profile-kicker{margin:0 0 7px;color:#c6a56a;font-size:8px;letter-spacing:1.8px;font-weight:700}
+.profile-heading h2{margin:0;color:#f3eee4;font-family:'Playfair Display',Georgia,serif;font-size:25px;font-weight:500}
+.profile-edit-button,.profile-cancel-button{min-height:39px;padding:0 13px;border:1px solid #9c8052;background:transparent;color:#e9dfcc;font:inherit;font-size:8px;font-weight:700;letter-spacing:1.1px;cursor:pointer}
+.profile-edit-button:hover,.profile-cancel-button:hover{border-color:#d9bb87;color:#d9bb87}
+.profile-form input[readonly]{background:#191815;border-color:#39352d;color:#d8d0c3;cursor:default}
+.profile-form input:not([readonly]){border-color:#c6a56a}
+.profile-actions{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center}
+.profile-cancel-button{min-height:49px;padding:0 19px}
+.profile-footer{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-top:25px;padding-top:17px;border-top:1px solid #39342b}
+.profile-footer span{color:#898174;font-size:9px;line-height:1.6}
+.profile-footer button{border:0;background:none;color:#d8c39e;font:inherit;font-size:8px;letter-spacing:1.2px;white-space:nowrap;cursor:pointer}
+.profile-footer button:hover{color:#fff}
+.profile-status{padding:18px 0;color:#c6a56a;font-size:9px;letter-spacing:1.5px}
+.profile-success{margin:0;color:#9bc99d;font-size:10px;line-height:1.5}
+@media(max-width:520px){.profile-heading{align-items:flex-start}.profile-heading h2{font-size:22px}.profile-edit-button{padding:0 10px;font-size:7px}.profile-footer{align-items:flex-start;flex-direction:column}.profile-actions{grid-template-columns:1fr auto}}
