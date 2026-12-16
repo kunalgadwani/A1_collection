@@ -8,6 +8,7 @@ const API = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000";
 
 type CustomerProfile = {
   id: string;
+  userId: string;
   name: string;
   mobileNumber: string;
   address: string;
@@ -127,7 +128,7 @@ export default function AccountPage() {
           <>
             <div className="profile-heading">
               <div>
-                <p className="profile-kicker">CUSTOMER PROFILE</p>
+                <p className="profile-kicker">CUSTOMER PROFILE</p><p className="profile-kicker">USER ID: {profile.userId}</p>
                 <h2>{profile.name}</h2>
               </div>
               {!editing && <button type="button" className="profile-edit-button" onClick={startEditing}>EDIT DETAILS</button>}
