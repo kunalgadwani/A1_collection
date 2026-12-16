@@ -1,33 +1,60 @@
 const express = require("express");
 const cors = require("cors");
 const helmet = require("helmet");
+const mongoose = require("mongoose");
 require("dotenv").config();
 
 const app = express();
 
 app.use(helmet());
-app.use(cors({
-  origin: process.env.FRONTEND_URL || "http://localhost:3000"
-}));
+app.use(
+  cors({
+    origin: process.env.FRONTEND_URL || "http://localhost:3000",
+  })
+);
 app.use(express.json());
 
 app.get("/", (req, res) => {
   res.json({
     success: true,
-    message: "A1_COLLECTION API is running."
+    message: "A1_COLLECTION API is running.",
   });
 });
 
 app.get("/api/health", (req, res) => {
-  res.status(200).json({
-    success: true,
-    status: "healthy",
-    service: "A1_COLLECTION backend"
+  const databaseConnected = mongoose.connection.readyState === 1;
+
+  res.status(databaseConnected ? 200 : 503).json({
+    success: databaseConnected,
+    status: databaseConnected ? "healthy" : "database disconnected",
+    database: databaseConnected ? "connected" : "disconnected",
+    service: "A1_COLLECTION backend",
   });
 });
 
 const PORT = process.env.PORT || 5000;
 
-app.listen(PORT, () => {
-  console.log(`A1_COLLECTION backend running on http://localhost:${PORT}`);
-});
+async function startServer() {
+  if (!process.env.MONGODB_URI) {
+    console.error("MongoDB connection failed: MONGODB_URI is missing from backend/.env");
+    process.exit(1);
+  }
+
+  try {
+    await mongoose.connect(process.env.MONGODB_URI, {
+      serverSelectionTimeoutMS: 10000,
+    });
+
+    console.log("MongoDB connected successfully!");
+
+    app.listen(PORT, () => {
+      console.log(`A1_COLLECTION backend running on http://localhost:${PORT}`);
+    });
+  } catch (error) {
+    console.error("MongoDB connection failed. Check your Atlas URI, password, and Network Access settings.");
+    console.error(error.message);
+    process.exit(1);
+  }
+}
+
+startServer();
