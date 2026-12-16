@@ -55,7 +55,7 @@ export default function AdminPage() {
   const loadProducts = useCallback(async (authToken: string) => {
     setListLoading(true);
     try {
-      const response = await fetch(`${API}/api/products`, { headers: { Authorization: `Bearer ${authToken}` } });
+      const response = await fetch(`${API}/api/products/admin`, { headers: { Authorization: `Bearer ${authToken}` } });
       const data = await response.json();
       if (response.status === 401 || response.status === 403) {
         localStorage.removeItem("a1_token");
