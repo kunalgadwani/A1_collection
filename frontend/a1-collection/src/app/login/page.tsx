@@ -53,7 +53,7 @@ export default function LoginPage() {
         <div className="auth-divider"><span>STORE ACCESS</span></div>
         <Link href="/admin-login" className="admin-entry">ADMINISTRATOR LOGIN <span>↗</span></Link>
       </section>
-      <Link href="/account" className="auth-back">← ACCOUNT OPTIONS</Link>
+      <Link href="/" className="auth-back">← BACK TO STORE</Link>
     </main>
   );
 }
