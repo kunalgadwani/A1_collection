@@ -403,3 +403,9 @@ button,a,input{-webkit-tap-highlight-color:transparent}
 .password-toggle{position:absolute;right:12px;top:50%;transform:translateY(-50%);padding:7px 3px;border:0;background:transparent;color:#c6a56a;font:inherit;font-size:8px;font-weight:700;letter-spacing:1.1px;cursor:pointer}
 .password-toggle:hover{color:#f0d6a5}
 .password-toggle:focus-visible{outline:1px solid #c6a56a;outline-offset:3px}
+
+/* Back-to-store navigation on collection pages */
+
+.category-back-store{flex:none;color:#c6a56a;font-size:9px;font-weight:700;letter-spacing:1.2px;white-space:nowrap;transition:color .2s ease}
+.category-back-store:hover{color:#f3eee4}
+@media(max-width:600px){.category-back-store{font-size:8px;letter-spacing:.7px}}
