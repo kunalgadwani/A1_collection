@@ -396,3 +396,10 @@ button,a,input{-webkit-tap-highlight-color:transparent}
 .admin-custom-size button{padding:0 12px;border:1px solid #8e754e;background:transparent;color:#e2c18b;font-size:8px;font-weight:700;letter-spacing:1px;cursor:pointer}
 .admin-custom-size button:hover{background:#c6a56a;color:#111}
 .admin-custom-size-list{margin:8px 0 0;color:#d0ae73;font-size:9px;line-height:1.6}
+
+/* Show / hide password control on customer and admin login */
+.password-input-wrap{position:relative;width:100%;display:flex;align-items:center}
+.auth-form .password-input-wrap input{padding-right:68px}
+.password-toggle{position:absolute;right:12px;top:50%;transform:translateY(-50%);padding:7px 3px;border:0;background:transparent;color:#c6a56a;font:inherit;font-size:8px;font-weight:700;letter-spacing:1.1px;cursor:pointer}
+.password-toggle:hover{color:#f0d6a5}
+.password-toggle:focus-visible{outline:1px solid #c6a56a;outline-offset:3px}
