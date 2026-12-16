@@ -19,6 +19,8 @@ type Product = {
   price: number;
   imageUrl: string;
   createdAt: string;
+  expiryDays?: number;
+  expiresAt?: string;
 };
 type ProductForm = {
   name: string;
@@ -27,11 +29,12 @@ type ProductForm = {
   sizes: string[];
   description: string;
   price: string;
+  expiryDays: number;
   image: File | null;
 };
 
 const emptyForm: ProductForm = {
-  name: "", category: "Women", subcategory: "", sizes: [], description: "", price: "", image: null,
+  name: "", category: "Women", subcategory: "", sizes: [], description: "", price: "", expiryDays: 3, image: null,
 };
 
 export default function AdminPage() {
@@ -105,6 +108,7 @@ export default function AdminPage() {
       sizes: product.sizes,
       description: product.description,
       price: String(product.price),
+      expiryDays: product.expiryDays || 3,
       image: null,
     });
     setPreview(product.imageUrl);
@@ -181,6 +185,7 @@ export default function AdminPage() {
         sizes: form.sizes,
         description: form.description,
         price: form.price,
+        expiryDays: form.expiryDays,
         ...(image ? { image } : {}),
       };
       const response = await fetch(editingId ? `${API}/api/products/${editingId}` : `${API}/api/products`, {
@@ -258,6 +263,14 @@ export default function AdminPage() {
                 <fieldset className="admin-size-field"><legend>AVAILABLE SIZES</legend><div className="admin-size-options">{SIZE_OPTIONS.map(size => <label key={size} className={form.sizes.includes(size) ? "selected" : ""}><input type="checkbox" checked={form.sizes.includes(size)} onChange={() => toggleSize(size)} />{size}</label>)}</div><div className="admin-custom-size"><input value={customSize} onChange={e => setCustomSize(e.target.value)} onKeyDown={e => { if (e.key === "Enter") { e.preventDefault(); addCustomSize(); } }} placeholder="Add custom sizes (e.g. 2-3Y, 28, 30)" /><button type="button" onClick={addCustomSize}>ADD SIZE</button></div>{form.sizes.filter(size => !SIZE_OPTIONS.includes(size)).length > 0 && <p className="admin-custom-size-list">Added: {form.sizes.filter(size => !SIZE_OPTIONS.includes(size)).join(", ")}</p>}</fieldset>
                 <label>DESCRIPTION<textarea required maxLength={3000} rows={4} value={form.description} onChange={e => updateField("description", e.target.value)} placeholder="Describe the fabric, fit, finish and other product details..." /></label>
                 <label>PRICE (₹)<input required type="number" min="0" step="0.01" value={form.price} onChange={e => updateField("price", e.target.value)} placeholder="e.g. 1499" /></label>
+                <label>AUTO-DELETE AFTER
+                  <select value={form.expiryDays} onChange={e => updateField("expiryDays", Number(e.target.value))}>
+                    <option value={3}>3 days (default)</option>
+                    <option value={4}>4 days</option>
+                    <option value={5}>5 days</option>
+                  </select>
+                  <small className="admin-field-hint">The product and its GitHub image will be automatically deleted after this period. Editing the listing restarts its selected expiry period.</small>
+                </label>
                 {error && <p className="admin-error" role="alert">{error}</p>}
                 <div className="admin-form-actions"><button className="admin-save-button" disabled={loading}>{loading ? "SAVING..." : editingId ? "SAVE CHANGES ↗" : "PUBLISH PRODUCT ↗"}</button><button type="button" className="admin-cancel-button" onClick={() => { setShowForm(false); setError(""); }}>CANCEL</button></div>
               </div>
@@ -270,7 +283,7 @@ export default function AdminPage() {
           <div className="admin-product-grid">
             {products.map(product => <article className="admin-product-card" key={product._id}>
               <div className="admin-product-image"><img src={product.imageUrl} alt={product.name} /></div>
-              <div className="admin-product-details"><p className="admin-product-category">{product.category} / {product.subcategory}</p><p className="admin-product-sizes">Product ID: {product.productId}</p><h3>{product.name}</h3><p className="admin-product-price">₹{Number(product.price).toLocaleString("en-IN")}</p><p className="admin-product-sizes">Sizes: {product.sizes.join(", ")}</p><p className="admin-product-description">{product.description}</p><div className="admin-product-actions"><button onClick={() => openEdit(product)}>EDIT / UPDATE</button><button onClick={() => void deleteProduct(product)}>DELETE</button></div></div>
+              <div className="admin-product-details"><p className="admin-product-category">{product.category} / {product.subcategory}</p><p className="admin-product-sizes">Product ID: {product.productId}</p><h3>{product.name}</h3><p className="admin-product-price">₹{Number(product.price).toLocaleString("en-IN")}</p><p className="admin-product-sizes">Sizes: {product.sizes.join(", ")}</p><p className="admin-product-sizes">Auto-delete: {product.expiryDays || 3} days · Expires {product.expiresAt ? new Date(product.expiresAt).toLocaleString("en-IN") : "in 3 days"}</p><p className="admin-product-description">{product.description}</p><div className="admin-product-actions"><button onClick={() => openEdit(product)}>EDIT / UPDATE</button><button onClick={() => void deleteProduct(product)}>DELETE</button></div></div>
             </article>)}
           </div>
         )}
