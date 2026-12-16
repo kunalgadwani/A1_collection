@@ -6,6 +6,7 @@ const userSchema = new mongoose.Schema({
     type: String,
     required: true,
     unique: true,
+    sparse: true,
     immutable: true,
     default: () => `A1U-${crypto.randomBytes(6).toString("hex").toUpperCase()}`,
   },
