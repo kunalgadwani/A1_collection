@@ -108,3 +108,17 @@ body{background:#10100f;color:#f3eee4}
   .hero-copy{width:88%;margin:0 auto;padding:0 0 82px}
   .category-section{background:#151513}
 }
+
+
+/* Four-image hero slideshow crossfade */
+.hero-slide{
+  opacity:0;
+  transition:opacity 1.2s ease-in-out;
+  pointer-events:none;
+}
+.hero-slide-active{
+  opacity:1;
+}
+@media(prefers-reduced-motion:reduce){
+  .hero-slide{transition:none}
+}
