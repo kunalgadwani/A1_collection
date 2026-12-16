@@ -88,6 +88,25 @@ function validateFields(body) {
   return null;
 }
 
+// Public storefront catalogue: customers can browse products without signing in.
+router.get("/", async (req, res, next) => {
+  try {
+    const filter = {};
+    if (req.query.category) {
+      const requestedCategory = String(req.query.category).trim();
+      filter.category = { $regex: new RegExp("^" + requestedCategory.replace(/[.*+?^${}()|[\]\\]/g, "\\router.use(requireAdmin);") + "$", "i") };
+    }
+    const products = await Product.find(filter)
+      .sort({ createdAt: -1 })
+      .select("name category subcategory sizes description price imageUrl createdAt");
+    res.set("Cache-Control", "no-store");
+    res.json({ success: true, products });
+  } catch (error) {
+    console.error("Public product list error:", error.message);
+    res.status(500).json({ success: false, message: "Unable to load products." });
+  }
+});
+
 router.use(requireAdmin);
 
 router.get("/", async (req, res) => {
