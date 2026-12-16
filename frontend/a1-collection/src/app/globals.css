@@ -71,3 +71,40 @@ a{color:inherit;text-decoration:none}
 @media(max-width:900px){.brand,.header-actions{min-width:auto}.main-nav{gap:14px}.main-nav a{font-size:8px;letter-spacing:.7px}.hero-copy{margin-left:7%;width:56%}.category-section{padding:75px 6%}.brand-note{padding:40px 6%}}
 @media(max-width:650px){.announcement{justify-content:center;padding:0 10px}.announcement>span,.announcement-right{display:none}.announcement p{font-size:9px}.site-header{height:73px;padding:0 5%}.brand{gap:6px}.brand img{width:43px;height:43px}.brand-wordmark{font-size:10px;letter-spacing:1.6px}.main-nav{display:none}.header-actions{gap:13px}.icon-link svg{width:18px;height:18px}.hero{height:670px;min-height:0;align-items:flex-end}.hero-image{object-position:62% center}.hero-shade{background:linear-gradient(0deg,rgba(14,14,12,.86) 0%,rgba(14,14,12,.65) 45%,rgba(14,14,12,.06) 100%)}.hero-copy{width:88%;margin:0 auto;padding:0 0 92px}.eyebrow{font-size:8px;margin-bottom:18px}.hero h1{font-size:57px;letter-spacing:-1.6px;margin-bottom:16px}.hero-description{font-size:12px;line-height:1.8;max-width:340px}.hero-buttons{gap:18px;margin-top:25px;flex-wrap:wrap}.button{height:46px;padding:0 15px;font-size:8px;gap:13px}.text-button{font-size:8px}.hero-note{margin-top:38px;font-size:7px}.hero-side-label{display:none}.hero-index{right:6%;bottom:30px}.category-section{padding:64px 5% 70px}.section-heading{align-items:flex-start;gap:20px;flex-direction:column;margin-bottom:25px}.section-heading h2{font-size:36px}.view-all{font-size:8px}.category-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:25px 12px}.category-image-wrap{height:clamp(190px,62vw,310px)}.category-info h3{font-size:20px}.category-info p{font-size:9px}.category-info>span{font-size:7px}.brand-note{min-height:190px;align-items:flex-start;flex-direction:column;justify-content:center;padding:38px 7%;gap:17px}.brand-note p{font-size:32px}.site-footer{padding:20px 6%;gap:12px;flex-wrap:wrap;font-size:7px}.site-footer span:nth-child(2){display:none}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{transition:none!important}}
+
+
+/* A1_COLLECTION dark luxury theme and full-model hero composition */
+:root{--ink:#f3eee4;--muted:#aaa397;--gold:#c6a56a;--paper:#10100f;--line:#34312b}
+body{background:#10100f;color:#f3eee4}
+.announcement{background:#080807;border-bottom:1px solid rgba(198,165,106,.18)}
+.site-header{background:#11110f;color:#f3eee4;border-bottom:1px solid rgba(198,165,106,.2)}
+.brand-wordmark{color:#f3eee4}
+.main-nav a:hover,.view-all:hover,.site-footer a:hover{color:#d9b879}
+.icon-link svg{stroke:#e9e2d5}
+.hero{background:#10100f;min-height:clamp(590px,50vw,730px);height:min(730px,calc(100vh - 125px))}
+.hero-image{left:auto;right:0;width:66%;height:100%;object-fit:contain;object-position:center bottom;z-index:-2}
+.hero-shade{background:linear-gradient(90deg,#10100f 0%,rgba(16,16,15,.98) 31%,rgba(16,16,15,.76) 46%,rgba(16,16,15,.12) 72%,rgba(16,16,15,0) 100%)}
+.hero-copy{position:relative;z-index:1;width:min(570px,47%);margin-left:9%;padding:55px 0 65px}
+.category-section{background:#151513;color:#f3eee4}
+.section-heading h2{color:#f3eee4}
+.dark-eyebrow{color:#c6a56a}
+.view-all{color:#d7c7a8;border-color:#8e754e}
+.category-image-wrap{background:#24221e}
+.category-info h3{color:#f3eee4}
+.category-info p{color:#aaa397}
+.category-info>span{color:#c6a56a}
+.category-arrow{background:#171714;color:#f1e8d7}
+.category-card:hover .category-arrow{background:#c5a46b;color:#171714}
+.brand-note{background:#090908;border-top:1px solid rgba(198,165,106,.18)}
+.site-footer{background:#050505;color:#aaa397;border-top:1px solid rgba(198,165,106,.12)}
+@media(max-width:900px){
+  .hero-image{width:68%;object-position:center bottom}
+  .hero-copy{width:52%;margin-left:6%}
+}
+@media(max-width:650px){
+  .hero{height:760px;min-height:0;align-items:flex-end;background:#10100f}
+  .hero-image{width:100%;height:68%;top:0;right:0;bottom:auto;left:0;object-fit:contain;object-position:center top}
+  .hero-shade{background:linear-gradient(180deg,rgba(16,16,15,0) 0%,rgba(16,16,15,.08) 42%,#10100f 68%,#10100f 100%)}
+  .hero-copy{width:88%;margin:0 auto;padding:0 0 82px}
+  .category-section{background:#151513}
+}
