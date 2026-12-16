@@ -132,6 +132,7 @@ router.put("/:id", async (req, res) => {
     const product = await Product.findById(req.params.id);
     if (!product) return res.status(404).json({ success: false, message: "Product not found." });
 
+    const previousImage = { imagePath: product.imagePath, imageSha: product.imageSha };
     let replacementImage = null;
     if (req.body.image) replacementImage = await uploadImage(req.body.image);
     Object.assign(product, {
@@ -144,7 +145,7 @@ router.put("/:id", async (req, res) => {
       ...(replacementImage || {}),
     });
     await product.save();
-    if (replacementImage) await removeImage({ imagePath: req.body.previousImagePath || "", imageSha: req.body.previousImageSha || "" });
+    if (replacementImage) await removeImage(previousImage);
     res.json({ success: true, message: "Product updated successfully.", product });
   } catch (error) {
     console.error("Product update error:", error.message);
