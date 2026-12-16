@@ -35,6 +35,7 @@ export default async function CategoryPage({ params }: CategoryPageProps) {
             aria-label={`Search in ${categoryName} collection`}
           />
         </label>
+        <Link className="category-back-store" href="/">← BACK TO STORE</Link>
       </header>
       <div className="category-empty-space" aria-hidden="true" />
     </main>
