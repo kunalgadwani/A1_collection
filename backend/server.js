@@ -12,9 +12,10 @@ app.use(
     origin: process.env.FRONTEND_URL || "http://localhost:3000",
   })
 );
-app.use(express.json());
+app.use(express.json({ limit: "12mb" }));
 
 app.use("/api/auth", require("./routes/auth"));
+app.use("/api/products", require("./routes/products"));
 
 app.get("/", (req, res) => {
   res.json({
