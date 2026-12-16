@@ -10,7 +10,7 @@ function createToken(payload) {
 }
 
 function normalizeMobile(value) {
-  return typeof value === "string" ? value.trim().replace(/[\\s()-]/g, "") : "";
+  return typeof value === "string" ? value.trim().replace(/[\s()-]/g, "") : "";
 }
 
 function requireCustomer(req, res, next) {
@@ -48,7 +48,7 @@ router.post("/signup", async (req, res) => {
     if (!name?.trim() || !mobileNumber || !address?.trim() || !password) {
       return res.status(400).json({ success: false, message: "Name, mobile number, address and password are required." });
     }
-    if (!/^\\+?[0-9]{7,15}$/.test(mobileNumber)) {
+    if (!/^\+?[0-9]{7,15}$/.test(mobileNumber)) {
       return res.status(400).json({ success: false, message: "Please enter a valid mobile number." });
     }
     if (password.length < 8) {
@@ -126,7 +126,7 @@ router.patch("/user/me", requireCustomer, async (req, res) => {
     if (!name?.trim() || !mobileNumber || !address?.trim()) {
       return res.status(400).json({ success: false, message: "Name, mobile number and address are required." });
     }
-    if (!/^\\+?[0-9]{7,15}$/.test(mobileNumber)) {
+    if (!/^\+?[0-9]{7,15}$/.test(mobileNumber)) {
       return res.status(400).json({ success: false, message: "Please enter a valid mobile number." });
     }
 
