@@ -9,6 +9,7 @@ const categories = ["women", "men", "ethnic", "western", "kids", "accessories"];
 
 type Product = {
   _id: string;
+  productId: string;
   name: string;
   category: string;
   subcategory: string;
