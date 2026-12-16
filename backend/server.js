@@ -15,7 +15,8 @@ app.use(
 app.use(express.json({ limit: "12mb" }));
 
 app.use("/api/auth", require("./routes/auth"));
-app.use("/api/products", require("./routes/products"));
+const productRoutes = require("./routes/products");
+app.use("/api/products", productRoutes);
 
 app.get("/", (req, res) => {
   res.json({
@@ -54,6 +55,19 @@ async function startServer() {
     });
 
     console.log("MongoDB connected successfully!");
+    try {
+      const removed = await productRoutes.cleanupExpiredProducts();
+      console.log(`Product expiry check complete. Removed ${removed} expired product(s).`);
+    } catch (error) {
+      console.error("Initial product expiry cleanup failed:", error.message);
+    }
+    setInterval(async () => {
+      try {
+        await productRoutes.cleanupExpiredProducts();
+      } catch (error) {
+        console.error("Scheduled product expiry cleanup failed:", error.message);
+      }
+    }, 60 * 1000);
 
     app.listen(PORT, () => {
       console.log(`A1_COLLECTION backend running on http://localhost:${PORT}`);
