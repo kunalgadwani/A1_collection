@@ -46,6 +46,7 @@ export default function AdminPage() {
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
   const [preview, setPreview] = useState("");
+  const [customSize, setCustomSize] = useState("");
 
   const loadProducts = useCallback(async (authToken: string) => {
     setListLoading(true);
@@ -88,6 +89,7 @@ export default function AdminPage() {
     setEditingId(null);
     setForm(emptyForm);
     setPreview("");
+    setCustomSize("");
     setError("");
     setNotice("");
     setShowForm(true);
@@ -105,6 +107,7 @@ export default function AdminPage() {
       image: null,
     });
     setPreview(product.imageUrl);
+    setCustomSize("");
     setError("");
     setNotice("");
     setShowForm(true);
@@ -138,6 +141,14 @@ export default function AdminPage() {
       ...current,
       sizes: current.sizes.includes(size) ? current.sizes.filter(item => item !== size) : [...current.sizes, size],
     }));
+  }
+
+  function addCustomSize() {
+    const values = customSize.split(",").map(value => value.trim()).filter(Boolean);
+    if (values.length) {
+      setForm(current => ({ ...current, sizes: [...new Set([...current.sizes, ...values])] }));
+      setCustomSize("");
+    }
   }
 
   async function submit(event: FormEvent<HTMLFormElement>) {
@@ -243,7 +254,7 @@ export default function AdminPage() {
                   <label>CATEGORY<select value={form.category} onChange={e => updateField("category", e.target.value)}>{CATEGORIES.map(category => <option key={category}>{category}</option>)}</select></label>
                   <label>PRODUCT CATEGORY / SUBCATEGORY<input required maxLength={80} value={form.subcategory} onChange={e => updateField("subcategory", e.target.value)} placeholder="e.g. Kurtis, Sarees, Shirts" /></label>
                 </div>
-                <fieldset className="admin-size-field"><legend>AVAILABLE SIZES</legend><div className="admin-size-options">{SIZE_OPTIONS.map(size => <label key={size} className={form.sizes.includes(size) ? "selected" : ""}><input type="checkbox" checked={form.sizes.includes(size)} onChange={() => toggleSize(size)} />{size}</label>)}</div></fieldset>
+                <fieldset className="admin-size-field"><legend>AVAILABLE SIZES</legend><div className="admin-size-options">{SIZE_OPTIONS.map(size => <label key={size} className={form.sizes.includes(size) ? "selected" : ""}><input type="checkbox" checked={form.sizes.includes(size)} onChange={() => toggleSize(size)} />{size}</label>)}</div><div className="admin-custom-size"><input value={customSize} onChange={e => setCustomSize(e.target.value)} onKeyDown={e => { if (e.key === "Enter") { e.preventDefault(); addCustomSize(); } }} placeholder="Add custom sizes (e.g. 2-3Y, 28, 30)" /><button type="button" onClick={addCustomSize}>ADD SIZE</button></div>{form.sizes.filter(size => !SIZE_OPTIONS.includes(size)).length > 0 && <p className="admin-custom-size-list">Added: {form.sizes.filter(size => !SIZE_OPTIONS.includes(size)).join(", ")}</p>}</fieldset>
                 <label>DESCRIPTION<textarea required maxLength={3000} rows={4} value={form.description} onChange={e => updateField("description", e.target.value)} placeholder="Describe the fabric, fit, finish and other product details..." /></label>
                 <label>PRICE (₹)<input required type="number" min="0" step="0.01" value={form.price} onChange={e => updateField("price", e.target.value)} placeholder="e.g. 1499" /></label>
                 {error && <p className="admin-error" role="alert">{error}</p>}
