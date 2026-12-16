@@ -74,6 +74,16 @@ async function removeImage(product) {
   }
 }
 
+async function ensureProductIds(products) {
+  for (const product of products) {
+    if (!product.productId) {
+      product.productId = `A1P-${crypto.randomBytes(6).toString("hex").toUpperCase()}`;
+      await product.save();
+    }
+  }
+  return products;
+}
+
 function validateFields(body) {
   const { name, category, subcategory, sizes, description, price } = body || {};
   if (!name?.trim() || !category?.trim() || !subcategory?.trim() || !description?.trim()) {
@@ -96,11 +106,20 @@ router.get("/", async (req, res, next) => {
       const requestedCategory = String(req.query.category).trim();
       filter.category = requestedCategory;
     }
-    const products = await Product.find(filter)
-      .sort({ createdAt: -1 })
-      .select("name category subcategory sizes description price imageUrl createdAt");
+    const products = await ensureProductIds(await Product.find(filter).sort({ createdAt: -1 }));
+    const publicProducts = products.map(product => ({
+      productId: product.productId,
+      name: product.name,
+      category: product.category,
+      subcategory: product.subcategory,
+      sizes: product.sizes,
+      description: product.description,
+      price: product.price,
+      imageUrl: product.imageUrl,
+      createdAt: product.createdAt,
+    }));
     res.set("Cache-Control", "no-store");
-    res.json({ success: true, products });
+    res.json({ success: true, products: publicProducts });
   } catch (error) {
     console.error("Public product list error:", error.message);
     res.status(500).json({ success: false, message: "Unable to load products." });
@@ -111,7 +130,7 @@ router.use(requireAdmin);
 
 router.get("/", async (req, res) => {
   try {
-    const products = await Product.find().sort({ createdAt: -1 }).select("-imageSha -imagePath");
+    const products = await ensureProductIds(await Product.find().sort({ createdAt: -1 }));
     res.json({ success: true, products });
   } catch (error) {
     console.error("Product list error:", error.message);
