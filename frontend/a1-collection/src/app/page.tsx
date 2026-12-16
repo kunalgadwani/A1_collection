@@ -21,10 +21,15 @@ const heroSlides = [
 
 export default function Home() {
   const [activeHero, setActiveHero] = useState(0);
+  const [incomingHero, setIncomingHero] = useState<number | null>(null);
 
   useEffect(() => {
     const slideshow = window.setInterval(() => {
-      setActiveHero((current) => (current + 1) % heroSlides.length);
+      setActiveHero((current) => {
+        const next = (current + 1) % heroSlides.length;
+        setIncomingHero(next);
+        return current;
+      });
     }, 5000);
 
     return () => window.clearInterval(slideshow);
@@ -60,18 +65,33 @@ export default function Home() {
       </header>
 
       <section className="hero" aria-label="A1 Collection featured collection">
-        {heroSlides.map((slide, index) => (
+        <Image
+          className="hero-image hero-slide hero-slide-active"
+          src={heroSlides[activeHero].image}
+          alt={heroSlides[activeHero].alt}
+          fill
+          priority={activeHero === 0}
+          sizes="100vw"
+        />
+        {incomingHero !== null && (
           <Image
-            key={slide.image}
-            className={`hero-image hero-slide${activeHero === index ? " hero-slide-active" : ""}`}
-            src={slide.image}
-            alt={slide.alt}
+            key={incomingHero}
+            className="hero-image hero-incoming"
+            src={heroSlides[incomingHero].image}
+            alt={heroSlides[incomingHero].alt}
             fill
-            priority={index === 0}
             sizes="100vw"
-            aria-hidden={activeHero !== index}
+            onAnimationEnd={() => {
+              setActiveHero(incomingHero);
+              setIncomingHero(null);
+            }}
           />
-        ))}
+        )}
+        <div className="hero-next-preview" aria-label="Next featured look">
+          <span className="hero-preview-label">UP NEXT</span>
+          <Image src={heroSlides[(activeHero + 1) % heroSlides.length].image} alt="Next A1 Collection featured fashion look" fill sizes="220px" />
+          <span className="hero-preview-count">{String(((activeHero + 1) % heroSlides.length) + 1).padStart(2, "0")} / 04</span>
+        </div>
         <div className="hero-shade" />
         <div className="hero-copy">
           <p className="eyebrow"><span /> THE NEW SEASON, YOUR WAY</p>
