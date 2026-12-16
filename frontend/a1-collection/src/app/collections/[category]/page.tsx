@@ -49,6 +49,7 @@ export default function CategoryPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [selectedSizes, setSelectedSizes] = useState<Record<string, string>>({});
+  const [selectedQuantities, setSelectedQuantities] = useState<Record<string, number>>({});
   const [cartNotice, setCartNotice] = useState("");
   const [cartCount, setCartCount] = useState(0);
 
@@ -92,13 +93,14 @@ export default function CategoryPage() {
 
   function addToCart(product: Product, buyNow = false) {
     const size = selectedSizes[product.productId];
+    const quantity = Math.max(1, Math.min(99, Number(selectedQuantities[product.productId] || 1)));
     if (!size) {
       setCartNotice("Please select a size first.");
       return;
     }
     const cart = readCart();
     const existing = cart.find(item => item.productId === product.productId && item.size === size);
-    if (existing) existing.quantity += 1;
+    if (existing) existing.quantity += quantity;
     else cart.push({
       productId: product.productId,
       name: product.name,
@@ -107,7 +109,7 @@ export default function CategoryPage() {
       size,
       price: Number(product.price),
       imageUrl: product.imageUrl,
-      quantity: 1,
+      quantity,
     });
     localStorage.setItem("a1_cart", JSON.stringify(cart));
     setCartCount(cart.reduce((sum, item) => sum + item.quantity, 0));
@@ -165,6 +167,14 @@ export default function CategoryPage() {
                           {product.sizes.map(size => <option key={size} value={size}>{size}</option>)}
                         </select>
                       </label>
+                      <div className="store-quantity-picker" aria-label={`Quantity for ${product.name}`}>
+                        <span>QUANTITY</span>
+                        <div>
+                          <button type="button" aria-label="Decrease quantity" onClick={() => setSelectedQuantities(current => ({ ...current, [product.productId]: Math.max(1, (current[product.productId] || 1) - 1) }))}>−</button>
+                          <input aria-label={`Quantity for ${product.name}`} type="number" min="1" max="99" value={selectedQuantities[product.productId] || 1} onChange={event => setSelectedQuantities(current => ({ ...current, [product.productId]: Math.max(1, Math.min(99, Number(event.target.value) || 1)) }))} />
+                          <button type="button" aria-label="Increase quantity" onClick={() => setSelectedQuantities(current => ({ ...current, [product.productId]: Math.min(99, (current[product.productId] || 1) + 1) }))}>+</button>
+                        </div>
+                      </div>
                       <div className="store-product-actions">
                         <button type="button" className="store-add-cart" onClick={() => addToCart(product)}>ADD TO CART</button>
                         <button type="button" className="store-buy-now" onClick={() => addToCart(product, true)}>BUY NOW ↗</button>
