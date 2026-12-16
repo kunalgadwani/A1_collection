@@ -1,0 +1,71 @@
+const express = require("express");
+const bcrypt = require("bcryptjs");
+const jwt = require("jsonwebtoken");
+const User = require("../models/User");
+
+const router = express.Router();
+
+function createToken(payload) {
+  return jwt.sign(payload, process.env.JWT_SECRET, { expiresIn: process.env.JWT_EXPIRES_IN || "1d" });
+}
+
+router.post("/signup", async (req, res) => {
+  try {
+    const { name, email, password } = req.body || {};
+    if (!name?.trim() || !email?.trim() || !password) {
+      return res.status(400).json({ success: false, message: "Name, email and password are required." });
+    }
+    if (password.length < 8) {
+      return res.status(400).json({ success: false, message: "Password must be at least 8 characters long." });
+    }
+    const normalizedEmail = email.trim().toLowerCase();
+    if (await User.exists({ email: normalizedEmail })) {
+      return res.status(409).json({ success: false, message: "An account with this email already exists." });
+    }
+    const hashedPassword = await bcrypt.hash(password, 12);
+    const user = await User.create({ name: name.trim(), email: normalizedEmail, password: hashedPassword });
+    const token = createToken({ sub: user.id, role: "user" });
+    return res.status(201).json({ success: true, message: "Account created successfully.", token, user: { id: user.id, name: user.name, email: user.email, role: "user" } });
+  } catch (error) {
+    if (error.code === 11000) return res.status(409).json({ success: false, message: "An account with this email already exists." });
+    console.error("Signup error:", error.message);
+    return res.status(500).json({ success: false, message: "Unable to create your account right now." });
+  }
+});
+
+router.post("/user/login", async (req, res) => {
+  try {
+    const email = req.body?.email?.trim().toLowerCase();
+    const password = req.body?.password;
+    if (!email || !password) return res.status(400).json({ success: false, message: "Email and password are required." });
+    const user = await User.findOne({ email }).select("+password");
+    if (!user || !(await bcrypt.compare(password, user.password))) {
+      return res.status(401).json({ success: false, message: "Incorrect email or password." });
+    }
+    const token = createToken({ sub: user.id, role: "user" });
+    return res.json({ success: true, message: "Login successful.", token, user: { id: user.id, name: user.name, email: user.email, role: "user" } });
+  } catch (error) {
+    console.error("User login error:", error.message);
+    return res.status(500).json({ success: false, message: "Unable to log in right now." });
+  }
+});
+
+router.post("/admin/login", async (req, res) => {
+  try {
+    const { adminId, password } = req.body || {};
+    if (!process.env.ADMIN_ID || !process.env.ADMIN_PASSWORD_HASH) {
+      return res.status(503).json({ success: false, message: "Admin login has not been configured on the server." });
+    }
+    if (!adminId || !password) return res.status(400).json({ success: false, message: "Admin ID and password are required." });
+    const idMatches = adminId === process.env.ADMIN_ID;
+    const passwordMatches = await bcrypt.compare(password, process.env.ADMIN_PASSWORD_HASH);
+    if (!idMatches || !passwordMatches) return res.status(401).json({ success: false, message: "Invalid admin ID or password." });
+    const token = createToken({ sub: "store-admin", role: "admin" });
+    return res.json({ success: true, message: "Admin login successful.", token, user: { id: "store-admin", name: "Store Admin", role: "admin" } });
+  } catch (error) {
+    console.error("Admin login error:", error.message);
+    return res.status(500).json({ success: false, message: "Unable to log in right now." });
+  }
+});
+
+module.exports = router;
