@@ -42,6 +42,11 @@ async function startServer() {
     process.exit(1);
   }
 
+  if (!process.env.JWT_SECRET) {
+    console.error("Authentication cannot start: JWT_SECRET is missing from backend/.env");
+    process.exit(1);
+  }
+
   try {
     await mongoose.connect(process.env.MONGODB_URI, {
       serverSelectionTimeoutMS: 10000,
