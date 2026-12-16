@@ -1,6 +1,14 @@
 const mongoose = require("mongoose");
+const crypto = require("crypto");
 
 const productSchema = new mongoose.Schema({
+  productId: {
+    type: String,
+    required: true,
+    unique: true,
+    immutable: true,
+    default: () => `A1P-${crypto.randomBytes(6).toString("hex").toUpperCase()}`,
+  },
   name: { type: String, required: true, trim: true, maxlength: 120 },
   category: { type: String, required: true, trim: true },
   subcategory: { type: String, required: true, trim: true, maxlength: 80 },
