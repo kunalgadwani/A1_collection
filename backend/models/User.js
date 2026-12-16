@@ -1,6 +1,14 @@
 const mongoose = require("mongoose");
+const crypto = require("crypto");
 
 const userSchema = new mongoose.Schema({
+  userId: {
+    type: String,
+    required: true,
+    unique: true,
+    immutable: true,
+    default: () => `A1U-${crypto.randomBytes(6).toString("hex").toUpperCase()}`,
+  },
   name: { type: String, required: true, trim: true, maxlength: 80 },
   mobileNumber: {
     type: String,
