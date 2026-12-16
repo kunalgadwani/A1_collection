@@ -6,6 +6,7 @@ const productSchema = new mongoose.Schema({
     type: String,
     required: true,
     unique: true,
+    sparse: true,
     immutable: true,
     default: () => `A1P-${crypto.randomBytes(6).toString("hex").toUpperCase()}`,
   },
