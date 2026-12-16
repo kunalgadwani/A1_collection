@@ -57,7 +57,7 @@ router.post("/admin/login", async (req, res) => {
       return res.status(503).json({ success: false, message: "Admin login has not been configured on the server." });
     }
     if (!adminId || !password) return res.status(400).json({ success: false, message: "Admin ID and password are required." });
-    const idMatches = adminId === process.env.ADMIN_ID;
+    const idMatches = adminId.trim().toLowerCase() === process.env.ADMIN_ID.trim().toLowerCase();
     const passwordMatches = await bcrypt.compare(password, process.env.ADMIN_PASSWORD_HASH);
     if (!idMatches || !passwordMatches) return res.status(401).json({ success: false, message: "Invalid admin ID or password." });
     const token = createToken({ sub: "store-admin", role: "admin" });
