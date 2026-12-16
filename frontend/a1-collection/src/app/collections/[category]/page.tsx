@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
+import { useParams } from "next/navigation";
 
 const API = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000";
 const categories = ["women", "men", "ethnic", "western", "kids", "accessories"];
@@ -17,7 +18,8 @@ type Product = {
   imageUrl: string;
 };
 
-export default function CategoryPage({ params }: { params: { category: string } }) {
+export default function CategoryPage() {
+  const params = useParams<{ category: string }>();
   const categoryName = params.category.toLowerCase();
   const isKnownCategory = categories.includes(categoryName);
   const title = categoryName.charAt(0).toUpperCase() + categoryName.slice(1);
