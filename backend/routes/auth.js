@@ -10,7 +10,34 @@ function createToken(payload) {
 }
 
 function normalizeMobile(value) {
-  return typeof value === "string" ? value.trim().replace(/[\s()-]/g, "") : "";
+  return typeof value === "string" ? value.trim().replace(/[\\s()-]/g, "") : "";
+}
+
+function requireCustomer(req, res, next) {
+  const header = req.headers.authorization || "";
+  const token = header.startsWith("Bearer ") ? header.slice(7) : "";
+  if (!token) return res.status(401).json({ success: false, message: "Please log in to continue." });
+
+  try {
+    const payload = jwt.verify(token, process.env.JWT_SECRET);
+    if (payload.role !== "user" || !payload.sub) {
+      return res.status(403).json({ success: false, message: "Customer access only." });
+    }
+    req.customerId = payload.sub;
+    next();
+  } catch {
+    return res.status(401).json({ success: false, message: "Your session has expired. Please log in again." });
+  }
+}
+
+function customerDetails(user) {
+  return {
+    id: user.id,
+    name: user.name,
+    mobileNumber: user.mobileNumber,
+    address: user.address,
+    role: "user"
+  };
 }
 
 router.post("/signup", async (req, res) => {
@@ -21,7 +48,7 @@ router.post("/signup", async (req, res) => {
     if (!name?.trim() || !mobileNumber || !address?.trim() || !password) {
       return res.status(400).json({ success: false, message: "Name, mobile number, address and password are required." });
     }
-    if (!/^\+?[0-9]{7,15}$/.test(mobileNumber)) {
+    if (!/^\\+?[0-9]{7,15}$/.test(mobileNumber)) {
       return res.status(400).json({ success: false, message: "Please enter a valid mobile number." });
     }
     if (password.length < 8) {
@@ -43,7 +70,7 @@ router.post("/signup", async (req, res) => {
       success: true,
       message: "Account created successfully.",
       token,
-      user: { id: user.id, name: user.name, mobileNumber: user.mobileNumber, address: user.address, role: "user" }
+      user: customerDetails(user)
     });
   } catch (error) {
     if (error.code === 11000) {
@@ -70,11 +97,58 @@ router.post("/user/login", async (req, res) => {
       success: true,
       message: "Login successful.",
       token,
-      user: { id: user.id, name: user.name, mobileNumber: user.mobileNumber, address: user.address, role: "user" }
+      user: customerDetails(user)
     });
   } catch (error) {
     console.error("User login error:", error.message);
     return res.status(500).json({ success: false, message: "Unable to log in right now." });
+  }
+});
+
+// Return the authenticated customer's saved profile.
+router.get("/user/me", requireCustomer, async (req, res) => {
+  try {
+    const user = await User.findById(req.customerId);
+    if (!user) return res.status(404).json({ success: false, message: "Customer account not found." });
+    return res.json({ success: true, user: customerDetails(user) });
+  } catch (error) {
+    console.error("Profile fetch error:", error.message);
+    return res.status(500).json({ success: false, message: "Unable to load your profile right now." });
+  }
+});
+
+// Update only the authenticated customer's own profile.
+router.patch("/user/me", requireCustomer, async (req, res) => {
+  try {
+    const { name, address } = req.body || {};
+    const mobileNumber = normalizeMobile(req.body?.mobileNumber);
+
+    if (!name?.trim() || !mobileNumber || !address?.trim()) {
+      return res.status(400).json({ success: false, message: "Name, mobile number and address are required." });
+    }
+    if (!/^\\+?[0-9]{7,15}$/.test(mobileNumber)) {
+      return res.status(400).json({ success: false, message: "Please enter a valid mobile number." });
+    }
+
+    const duplicate = await User.exists({ mobileNumber, _id: { $ne: req.customerId } });
+    if (duplicate) {
+      return res.status(409).json({ success: false, message: "That mobile number is already linked to another account." });
+    }
+
+    const user = await User.findByIdAndUpdate(
+      req.customerId,
+      { $set: { name: name.trim(), mobileNumber, address: address.trim() } },
+      { new: true, runValidators: true }
+    );
+    if (!user) return res.status(404).json({ success: false, message: "Customer account not found." });
+
+    return res.json({ success: true, message: "Your account details have been updated.", user: customerDetails(user) });
+  } catch (error) {
+    if (error.code === 11000) {
+      return res.status(409).json({ success: false, message: "That mobile number is already linked to another account." });
+    }
+    console.error("Profile update error:", error.message);
+    return res.status(500).json({ success: false, message: "Unable to update your details right now." });
   }
 });
 
