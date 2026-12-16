@@ -14,6 +14,8 @@ app.use(
 );
 app.use(express.json());
 
+app.use("/api/auth", require("./routes/auth"));
+
 app.get("/", (req, res) => {
   res.json({
     success: true,
