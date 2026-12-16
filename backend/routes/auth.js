@@ -9,25 +9,46 @@ function createToken(payload) {
   return jwt.sign(payload, process.env.JWT_SECRET, { expiresIn: process.env.JWT_EXPIRES_IN || "1d" });
 }
 
+function normalizeMobile(value) {
+  return typeof value === "string" ? value.trim().replace(/[\s()-]/g, "") : "";
+}
+
 router.post("/signup", async (req, res) => {
   try {
-    const { name, email, password } = req.body || {};
-    if (!name?.trim() || !email?.trim() || !password) {
-      return res.status(400).json({ success: false, message: "Name, email and password are required." });
+    const { name, address, password } = req.body || {};
+    const mobileNumber = normalizeMobile(req.body?.mobileNumber);
+
+    if (!name?.trim() || !mobileNumber || !address?.trim() || !password) {
+      return res.status(400).json({ success: false, message: "Name, mobile number, address and password are required." });
+    }
+    if (!/^\+?[0-9]{7,15}$/.test(mobileNumber)) {
+      return res.status(400).json({ success: false, message: "Please enter a valid mobile number." });
     }
     if (password.length < 8) {
       return res.status(400).json({ success: false, message: "Password must be at least 8 characters long." });
     }
-    const normalizedEmail = email.trim().toLowerCase();
-    if (await User.exists({ email: normalizedEmail })) {
-      return res.status(409).json({ success: false, message: "An account with this email already exists." });
+    if (await User.exists({ mobileNumber })) {
+      return res.status(409).json({ success: false, message: "An account with this mobile number already exists." });
     }
+
     const hashedPassword = await bcrypt.hash(password, 12);
-    const user = await User.create({ name: name.trim(), email: normalizedEmail, password: hashedPassword });
+    const user = await User.create({
+      name: name.trim(),
+      mobileNumber,
+      address: address.trim(),
+      password: hashedPassword
+    });
     const token = createToken({ sub: user.id, role: "user" });
-    return res.status(201).json({ success: true, message: "Account created successfully.", token, user: { id: user.id, name: user.name, email: user.email, role: "user" } });
+    return res.status(201).json({
+      success: true,
+      message: "Account created successfully.",
+      token,
+      user: { id: user.id, name: user.name, mobileNumber: user.mobileNumber, address: user.address, role: "user" }
+    });
   } catch (error) {
-    if (error.code === 11000) return res.status(409).json({ success: false, message: "An account with this email already exists." });
+    if (error.code === 11000) {
+      return res.status(409).json({ success: false, message: "An account with this mobile number already exists." });
+    }
     console.error("Signup error:", error.message);
     return res.status(500).json({ success: false, message: "Unable to create your account right now." });
   }
@@ -35,15 +56,22 @@ router.post("/signup", async (req, res) => {
 
 router.post("/user/login", async (req, res) => {
   try {
-    const email = req.body?.email?.trim().toLowerCase();
+    const mobileNumber = normalizeMobile(req.body?.mobileNumber);
     const password = req.body?.password;
-    if (!email || !password) return res.status(400).json({ success: false, message: "Email and password are required." });
-    const user = await User.findOne({ email }).select("+password");
+    if (!mobileNumber || !password) {
+      return res.status(400).json({ success: false, message: "Mobile number and password are required." });
+    }
+    const user = await User.findOne({ mobileNumber }).select("+password");
     if (!user || !(await bcrypt.compare(password, user.password))) {
-      return res.status(401).json({ success: false, message: "Incorrect email or password." });
+      return res.status(401).json({ success: false, message: "Incorrect mobile number or password." });
     }
     const token = createToken({ sub: user.id, role: "user" });
-    return res.json({ success: true, message: "Login successful.", token, user: { id: user.id, name: user.name, email: user.email, role: "user" } });
+    return res.json({
+      success: true,
+      message: "Login successful.",
+      token,
+      user: { id: user.id, name: user.name, mobileNumber: user.mobileNumber, address: user.address, role: "user" }
+    });
   } catch (error) {
     console.error("User login error:", error.message);
     return res.status(500).json({ success: false, message: "Unable to log in right now." });
