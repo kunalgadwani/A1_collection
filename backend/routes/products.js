@@ -94,7 +94,7 @@ router.get("/", async (req, res, next) => {
     const filter = {};
     if (req.query.category) {
       const requestedCategory = String(req.query.category).trim();
-      filter.category = { $regex: new RegExp("^" + requestedCategory.replace(/[.*+?^${}()|[\]\\]/g, "\\router.use(requireAdmin);") + "$", "i") };
+      filter.category = requestedCategory;
     }
     const products = await Product.find(filter)
       .sort({ createdAt: -1 })
