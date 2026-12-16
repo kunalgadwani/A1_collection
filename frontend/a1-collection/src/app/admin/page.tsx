@@ -10,6 +10,7 @@ const SIZE_OPTIONS = ["XS", "S", "M", "L", "XL", "XXL", "XXXL", "Free Size"];
 
 type Product = {
   _id: string;
+  productId: string;
   name: string;
   category: string;
   subcategory: string;
@@ -269,7 +270,7 @@ export default function AdminPage() {
           <div className="admin-product-grid">
             {products.map(product => <article className="admin-product-card" key={product._id}>
               <div className="admin-product-image"><img src={product.imageUrl} alt={product.name} /></div>
-              <div className="admin-product-details"><p className="admin-product-category">{product.category} / {product.subcategory}</p><h3>{product.name}</h3><p className="admin-product-price">₹{Number(product.price).toLocaleString("en-IN")}</p><p className="admin-product-sizes">Sizes: {product.sizes.join(", ")}</p><p className="admin-product-description">{product.description}</p><div className="admin-product-actions"><button onClick={() => openEdit(product)}>EDIT / UPDATE</button><button onClick={() => void deleteProduct(product)}>DELETE</button></div></div>
+              <div className="admin-product-details"><p className="admin-product-category">{product.category} / {product.subcategory}</p><p className="admin-product-sizes">Product ID: {product.productId}</p><h3>{product.name}</h3><p className="admin-product-price">₹{Number(product.price).toLocaleString("en-IN")}</p><p className="admin-product-sizes">Sizes: {product.sizes.join(", ")}</p><p className="admin-product-description">{product.description}</p><div className="admin-product-actions"><button onClick={() => openEdit(product)}>EDIT / UPDATE</button><button onClick={() => void deleteProduct(product)}>DELETE</button></div></div>
             </article>)}
           </div>
         )}
