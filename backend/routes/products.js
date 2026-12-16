@@ -53,7 +53,7 @@ async function uploadImage(image) {
   };
 }
 
-async function removeImage(product) {
+async function removeImage(product, strict = false) {
   if (!product?.imagePath || !product?.imageSha) return;
   try {
     const response = await fetch(`https://api.github.com/repos/${OWNER}/${REPO}/contents/${product.imagePath}`, {
@@ -68,10 +68,31 @@ async function removeImage(product) {
     if (!response.ok) {
       const data = await response.json().catch(() => ({}));
       console.error("Could not remove old product image from GitHub:", data.message || response.status);
+      if (strict) throw new Error("GitHub image deletion failed; product expiry cleanup will retry.");
     }
   } catch (error) {
     console.error("Could not remove old product image from GitHub:", error.message);
+    if (strict) throw error;
   }
+}
+
+async function cleanupExpiredProducts() {
+  const now = new Date();
+  const legacyProducts = await Product.find({ expiresAt: { $exists: false } });
+  for (const product of legacyProducts) {
+    const days = [3, 4, 5].includes(product.expiryDays) ? product.expiryDays : 3;
+    const created = product.createdAt || now;
+    product.expiryDays = days;
+    product.expiresAt = new Date(new Date(created).getTime() + days * 24 * 60 * 60 * 1000);
+    await product.save();
+  }
+  const expiredProducts = await Product.find({ expiresAt: { $lte: now } });
+  for (const product of expiredProducts) {
+    await removeImage(product, true);
+    await product.deleteOne();
+    console.log(`Automatically expired product ${product.productId || product._id}.`);
+  }
+  return expiredProducts.length;
 }
 
 async function ensureProductIds(products) {
@@ -101,7 +122,7 @@ function validateFields(body) {
 // Public storefront catalogue: customers can browse products without signing in.
 router.get("/", async (req, res, next) => {
   try {
-    const filter = {};
+    const filter = { $or: [{ expiresAt: { $gt: new Date() } }, { expiresAt: { $exists: false } }] };
     if (req.query.category) {
       const requestedCategory = String(req.query.category).trim();
       filter.category = requestedCategory;
@@ -116,6 +137,8 @@ router.get("/", async (req, res, next) => {
       description: product.description,
       price: product.price,
       imageUrl: product.imageUrl,
+      expiryDays: product.expiryDays || 3,
+      expiresAt: product.expiresAt,
       createdAt: product.createdAt,
     }));
     res.set("Cache-Control", "no-store");
@@ -153,6 +176,8 @@ router.post("/", async (req, res) => {
       description: req.body.description.trim(),
       price: Number(req.body.price),
       ...image,
+      expiryDays: [3, 4, 5].includes(Number(req.body.expiryDays)) ? Number(req.body.expiryDays) : 3,
+      expiresAt: new Date(Date.now() + ([3, 4, 5].includes(Number(req.body.expiryDays)) ? Number(req.body.expiryDays) : 3) * 24 * 60 * 60 * 1000),
     });
     res.status(201).json({ success: true, message: "Product published successfully.", product });
   } catch (error) {
@@ -180,6 +205,8 @@ router.put("/:id", async (req, res) => {
       sizes: [...new Set(req.body.sizes.map(size => size.trim()))],
       description: req.body.description.trim(),
       price: Number(req.body.price),
+      expiryDays: [3, 4, 5].includes(Number(req.body.expiryDays)) ? Number(req.body.expiryDays) : (product.expiryDays || 3),
+      expiresAt: new Date(Date.now() + ([3, 4, 5].includes(Number(req.body.expiryDays)) ? Number(req.body.expiryDays) : (product.expiryDays || 3)) * 24 * 60 * 60 * 1000),
       ...(replacementImage || {}),
     });
     await product.save();
@@ -204,5 +231,7 @@ router.delete("/:id", async (req, res) => {
     res.status(500).json({ success: false, message: "Unable to delete product." });
   }
 });
+
+router.cleanupExpiredProducts = cleanupExpiredProducts;
 
 module.exports = router;
