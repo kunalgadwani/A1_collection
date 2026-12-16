@@ -2,7 +2,6 @@
 
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { useSearchParams } from "next/navigation";
 
 type CartItem = {
   productId: string;
@@ -16,7 +15,7 @@ type CartItem = {
 };
 
 export default function CartPage() {
-  const searchParams = useSearchParams();
+  const [buyNowNotice, setBuyNowNotice] = useState(false);
   const [items, setItems] = useState<CartItem[]>([]);
   const [ready, setReady] = useState(false);
 
@@ -27,6 +26,7 @@ export default function CartPage() {
     } catch {
       setItems([]);
     }
+    setBuyNowNotice(new URLSearchParams(window.location.search).get("buynow") === "1");
     setReady(true);
   }, []);
 
@@ -98,7 +98,7 @@ export default function CartPage() {
             </aside>
           </div>
         )}
-        {searchParams.get("buynow") === "1" && items.length > 0 && <p className="cart-buy-note">Your selected item is ready in your bag.</p>}
+        {buyNowNotice && items.length > 0 && <p className="cart-buy-note">Your selected item is ready in your bag.</p>}
       </section>
     </main>
   );
