@@ -12,6 +12,7 @@ export default function SignupPage() {
   const [mobileNumber, setMobileNumber] = useState("");
   const [address, setAddress] = useState("");
   const [password, setPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
 
@@ -48,7 +49,7 @@ export default function SignupPage() {
           <label>Full name<input required autoComplete="name" maxLength={80} value={name} onChange={e => setName(e.target.value)} placeholder="Your name" /></label>
           <label>Mobile number<input type="tel" required autoComplete="tel" inputMode="tel" value={mobileNumber} onChange={e => setMobileNumber(e.target.value)} placeholder="Your mobile number" /></label>
           <label>Address<input required autoComplete="street-address" maxLength={500} value={address} onChange={e => setAddress(e.target.value)} placeholder="Home or work address" /></label>
-          <label>Password<input type="password" required minLength={8} autoComplete="new-password" value={password} onChange={e => setPassword(e.target.value)} placeholder="At least 8 characters" /></label>
+          <label>Password<div className="password-input-wrap"><input type={showPassword ? "text" : "password"} required minLength={8} autoComplete="new-password" value={password} onChange={e => setPassword(e.target.value)} placeholder="At least 8 characters" /><button type="button" className="password-toggle" onClick={() => setShowPassword(value => !value)} aria-label={showPassword ? "Hide password" : "Show password"} aria-pressed={showPassword}>{showPassword ? "HIDE" : "SHOW"}</button></div></label>
           {error && <p className="auth-error" role="alert">{error}</p>}
           <button className="auth-primary" disabled={loading}>{loading ? "CREATING ACCOUNT..." : "CREATE ACCOUNT"} <span>↗</span></button>
         </form>
