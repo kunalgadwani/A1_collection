@@ -50,6 +50,11 @@ export default function CategoryPage() {
   const [error, setError] = useState("");
   const [selectedSizes, setSelectedSizes] = useState<Record<string, string>>({});
   const [cartNotice, setCartNotice] = useState("");
+  const [cartCount, setCartCount] = useState(0);
+
+  useEffect(() => {
+    setCartCount(readCart().reduce((sum, item) => sum + item.quantity, 0));
+  }, []);
 
   useEffect(() => {
     if (!isKnownCategory) return;
@@ -105,6 +110,7 @@ export default function CategoryPage() {
       quantity: 1,
     });
     localStorage.setItem("a1_cart", JSON.stringify(cart));
+    setCartCount(cart.reduce((sum, item) => sum + item.quantity, 0));
     setCartNotice(`${product.name} added to your cart.`);
     if (buyNow) router.push("/cart?buynow=1");
   }
@@ -121,7 +127,7 @@ export default function CategoryPage() {
           <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8" /><path d="m16 16 5 5" /></svg>
           <input type="search" placeholder={`Search in ${title}...`} aria-label={`Search in ${title} collection`} value={search} onChange={event => setSearch(event.target.value)} />
         </label>
-        <Link className="category-cart-link" href="/cart">CART ({typeof window === "undefined" ? 0 : readCart().reduce((sum, item) => sum + item.quantity, 0)})</Link>
+        <Link className="category-cart-link" href="/cart">CART ({cartCount})</Link>
         <Link className="category-back-store" href="/">← BACK TO STORE</Link>
       </header>
 
