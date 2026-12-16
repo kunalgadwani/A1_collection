@@ -19,6 +19,8 @@ const productSchema = new mongoose.Schema({
   imageUrl: { type: String, required: true },
   imagePath: { type: String, required: true },
   imageSha: { type: String, required: true },
+  expiryDays: { type: Number, enum: [3, 4, 5], default: 3 },
+  expiresAt: { type: Date, default: () => new Date(Date.now() + 3 * 24 * 60 * 60 * 1000), index: true },
 }, { timestamps: true });
 
 module.exports = mongoose.models.Product || mongoose.model("Product", productSchema);
