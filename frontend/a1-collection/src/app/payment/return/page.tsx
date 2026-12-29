@@ -13,7 +13,6 @@ type Result = {
 };
 
 export default function PaymentReturnPage() {
-  const [orderId, setOrderId] = useState("");
   const [result, setResult] = useState<Result | null>(null);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(true);
@@ -21,7 +20,6 @@ export default function PaymentReturnPage() {
   useEffect(() => {
     let active = true;
     const requestedOrderId = new URLSearchParams(window.location.search).get("order_id") || "";
-    setOrderId(requestedOrderId);
     async function verifyPayment() {
       if (!requestedOrderId) {
         setError("The payment reference is missing.");
