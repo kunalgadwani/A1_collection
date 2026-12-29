@@ -112,7 +112,7 @@ router.post("/create-order", requireCustomer, async (req, res) => {
       return res.status(400).json({ success: false, message: "The order total must be at least ₹1." });
     }
 
-    const orderId = `a1_${Date.now()}_${crypto.randomBytes(5).toString("hex")}`;
+    const customerPhone = user.mobileNumber.replace(/\\D/g, "").slice(-10);\n    if (customerPhone.length !== 10) {\n      return res.status(400).json({ success: false, message: "Please update your account with a valid 10-digit mobile number before checkout." });\n    }\n\n    const orderId = `a1_${Date.now()}_${crypto.randomBytes(5).toString("hex")}`;
     const frontendUrl = (process.env.FRONTEND_URL || "http://localhost:3000").replace(/\/$/, "");
     savedOrder = await PaymentOrder.create({
       orderId,
