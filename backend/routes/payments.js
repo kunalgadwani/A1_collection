@@ -193,6 +193,10 @@ router.get("/verify/:orderId", requireCustomer, async (req, res) => {
 
       order.cashfreeOrderStatus = data.order_status || order.cashfreeOrderStatus;
       if (data.order_status === "PAID") {
+        const paidAmount = Number(data.order_amount);
+        if (!Number.isFinite(paidAmount) || paidAmount.toFixed(2) !== order.amount.toFixed(2) || data.order_currency !== order.currency) {
+          return res.status(409).json({ success: false, message: "The verified payment amount does not match this order. Please contact support." });
+        }
         order.paymentStatus = "PAID";
       } else if (data.order_status === "EXPIRED" || data.order_status === "TERMINATED") {
         order.paymentStatus = "FAILED";
