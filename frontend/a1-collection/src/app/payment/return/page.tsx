@@ -2,7 +2,6 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { useSearchParams } from "next/navigation";
 
 const API = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000";
 
@@ -14,16 +13,17 @@ type Result = {
 };
 
 export default function PaymentReturnPage() {
-  const searchParams = useSearchParams();
-  const orderId = searchParams.get("order_id") || "";
+  const [orderId, setOrderId] = useState("");
   const [result, setResult] = useState<Result | null>(null);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     let active = true;
+    const requestedOrderId = new URLSearchParams(window.location.search).get("order_id") || "";
+    setOrderId(requestedOrderId);
     async function verifyPayment() {
-      if (!orderId) {
+      if (!requestedOrderId) {
         setError("The payment reference is missing.");
         setLoading(false);
         return;
@@ -35,7 +35,7 @@ export default function PaymentReturnPage() {
         return;
       }
       try {
-        const response = await fetch(`${API}/api/payments/verify/${encodeURIComponent(orderId)}`, {
+        const response = await fetch(`${API}/api/payments/verify/${encodeURIComponent(requestedOrderId)}`, {
           headers: { Authorization: `Bearer ${token}` },
           cache: "no-store",
         });
@@ -52,7 +52,7 @@ export default function PaymentReturnPage() {
     }
     void verifyPayment();
     return () => { active = false; };
-  }, [orderId]);
+  }, []);
 
   const paid = result?.paymentStatus === "PAID";
   const pending = result?.paymentStatus === "PENDING";
