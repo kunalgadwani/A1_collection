@@ -137,11 +137,11 @@ export default function CartPage() {
             <aside className="cart-summary">
               <p className="cart-summary-kicker">ORDER SUMMARY</p>
               <div><span>Subtotal</span><strong>₹{subtotal.toLocaleString("en-IN")}</strong></div>
-              <div><span>Delivery</span><span>Calculated at checkout</span></div>
+              <div><span>Delivery</span><span>Not included</span></div>
               <div className="cart-total"><span>Total</span><strong>₹{subtotal.toLocaleString("en-IN")}</strong></div>
               <button type="button" className="cart-checkout-button" onClick={startCheckout} disabled={checkoutLoading || !cashfreeReady}>{checkoutLoading ? "CONNECTING TO CASHFREE..." : !cashfreeReady ? "LOADING PAYMENT..." : "PROCEED TO CHECKOUT ↗"}</button>
               {checkoutError && <p className="auth-error" role="alert">{checkoutError}</p>}
-              <p className="cart-checkout-note">Secure checkout powered by Cashfree. Sign in is required to place an order.</p>
+              <p className="cart-checkout-note">Secure checkout powered by Cashfree. Delivery charges are not included in this total. Sign in is required to place an order.</p>
             </aside>
           </div>
         )}
