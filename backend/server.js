@@ -13,7 +13,7 @@ app.use(
   })
 );
 app.use(express.json({
-  limit: "12mb",
+  limit: "24mb",
   verify: (req, res, buffer) => { req.rawBody = Buffer.from(buffer); },
 }));
 

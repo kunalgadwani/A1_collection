@@ -101,7 +101,7 @@ router.post("/create-order", requireCustomer, async (req, res) => {
         category: product.category,
         subcategory: product.subcategory,
         size,
-        unitPrice: Number(product.price),
+        unitPrice: product.priceMode === "bySize" ? Number(product.sizePrices.get(size) ?? product.price) : Number(product.price),
         quantity,
         imageUrl: product.imageUrl || "",
       });
