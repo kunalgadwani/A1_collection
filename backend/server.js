@@ -13,7 +13,7 @@ app.use(
   })
 );
 app.use(express.json({
-  limit: "24mb",
+  limit: "32mb",
   verify: (req, res, buffer) => { req.rawBody = Buffer.from(buffer); },
 }));
 
@@ -21,6 +21,18 @@ app.use("/api/auth", require("./routes/auth"));
 const productRoutes = require("./routes/products");
 app.use("/api/products", productRoutes);
 app.use("/api/payments", require("./routes/payments"));
+
+// Return a clear response when image uploads exceed the JSON body limit.
+app.use((error, req, res, next) => {
+  if (error?.type === "entity.too.large") {
+    return res.status(413).json({ success: false, message: "The uploaded images are too large. Use smaller JPG, PNG or WebP files (maximum 8 MB each)." });
+  }
+  if (error) {
+    console.error("Request parsing error:", error.message);
+    return res.status(400).json({ success: false, message: "The request could not be processed. Please check the product details and images." });
+  }
+  next();
+});
 
 app.get("/", (req, res) => {
   res.json({
