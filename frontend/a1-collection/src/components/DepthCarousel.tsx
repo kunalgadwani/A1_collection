@@ -287,45 +287,16 @@ const DepthCarousel = ({
   useEffect(() => {
     reducedRef.current = typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (!autoplay || reducedRef.current || count < 2) return;
-    const root = rootRef.current;
-    let hovered = false;
-    let focused = false;
-    const stop = () => {
+
+    // Keep autoplay running even while the carousel is hovered or focused.
+    // Only defer a tick during an active drag so manual scrolling stays smooth.
+    autoTimerRef.current = window.setInterval(() => {
+      if (!dragRef.current) navigateBy(1);
+    }, Math.max(cfgRef.current.autoplayDelay, 600));
+
+    return () => {
       if (autoTimerRef.current) clearInterval(autoTimerRef.current);
       autoTimerRef.current = null;
-    };
-    const start = () => {
-      stop();
-      autoTimerRef.current = window.setInterval(
-        () => {
-          if (!hovered && !focused) navigateBy(1);
-        },
-        Math.max(cfgRef.current.autoplayDelay, 600)
-      );
-    };
-    const onEnter = () => {
-      hovered = true;
-    };
-    const onLeave = () => {
-      hovered = false;
-    };
-    const onFocusIn = () => {
-      focused = true;
-    };
-    const onFocusOut = () => {
-      focused = false;
-    };
-    root?.addEventListener('mouseenter', onEnter);
-    root?.addEventListener('mouseleave', onLeave);
-    root?.addEventListener('focusin', onFocusIn);
-    root?.addEventListener('focusout', onFocusOut);
-    start();
-    return () => {
-      stop();
-      root?.removeEventListener('mouseenter', onEnter);
-      root?.removeEventListener('mouseleave', onLeave);
-      root?.removeEventListener('focusin', onFocusIn);
-      root?.removeEventListener('focusout', onFocusOut);
     };
   }, [autoplay, autoplayDelay, count, navigateBy]);
 
