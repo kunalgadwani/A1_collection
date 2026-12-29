@@ -67,7 +67,7 @@ export default function Home() {
             blur={2}
             duration={850}
             autoplay
-            autoplayDelay={5000}
+            autoplayDelay={1500}
             loop
             showControls={false}
             showIndicators
