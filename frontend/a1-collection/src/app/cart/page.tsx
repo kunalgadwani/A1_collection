@@ -2,6 +2,18 @@
 
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
+import Script from "next/script";
+import { useRouter } from "next/navigation";
+
+const API = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000";
+
+declare global {
+  interface Window {
+    Cashfree?: (options: { mode: "sandbox" | "production" }) => {
+      checkout: (options: { paymentSessionId: string; redirectTarget?: string }) => Promise<{ error?: { message?: string } } | void>;
+    };
+  }
+}
 
 type CartItem = {
   productId: string;
@@ -15,7 +27,11 @@ type CartItem = {
 };
 
 export default function CartPage() {
+  const router = useRouter();
   const [buyNowNotice, setBuyNowNotice] = useState(false);
+  const [checkoutLoading, setCheckoutLoading] = useState(false);
+  const [cashfreeReady, setCashfreeReady] = useState(false);
+  const [checkoutError, setCheckoutError] = useState("");
   const [items, setItems] = useState<CartItem[]>([]);
   const [ready, setReady] = useState(false);
 
@@ -47,8 +63,38 @@ export default function CartPage() {
     save(items.filter(item => !(item.productId === productId && item.size === size)));
   }
 
+  async function startCheckout() {
+    setCheckoutError("");
+    const token = localStorage.getItem("a1_token");
+    if (!token) {
+      router.push("/login?next=/cart");
+      return;
+    }
+    if (!window.Cashfree) {
+      setCheckoutError("Payment checkout is still loading. Please try again in a moment.");
+      return;
+    }
+    setCheckoutLoading(true);
+    try {
+      const response = await fetch(`${API}/api/payments/create-order`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+        body: JSON.stringify({ items: items.map(item => ({ productId: item.productId, size: item.size, quantity: item.quantity })) }),
+      });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.message || "Unable to start checkout.");
+      const cashfree = window.Cashfree({ mode: data.mode });
+      const result = await cashfree.checkout({ paymentSessionId: data.paymentSessionId, redirectTarget: "_self" });
+      if (result && result.error) throw new Error(result.error.message || "Cashfree could not open checkout.");
+    } catch (error) {
+      setCheckoutError(error instanceof Error ? error.message : "Unable to start checkout.");
+      setCheckoutLoading(false);
+    }
+  }
+
   return (
     <main className="cart-page">
+      <Script src="https://sdk.cashfree.com/js/v3/cashfree.js" strategy="afterInteractive" onLoad={() => setCashfreeReady(true)} />
       <header className="cart-header">
         <Link href="/" className="cart-brand">A1<span>_</span>COLLECTION</Link>
         <Link href="/" className="cart-continue">← CONTINUE SHOPPING</Link>
@@ -93,8 +139,9 @@ export default function CartPage() {
               <div><span>Subtotal</span><strong>₹{subtotal.toLocaleString("en-IN")}</strong></div>
               <div><span>Delivery</span><span>Calculated at checkout</span></div>
               <div className="cart-total"><span>Total</span><strong>₹{subtotal.toLocaleString("en-IN")}</strong></div>
-              <button type="button" className="cart-checkout-button" onClick={() => alert("Checkout and payment will be enabled once the store's checkout and payment gateway are connected.")}>PROCEED TO CHECKOUT ↗</button>
-              <p className="cart-checkout-note">Checkout and payment are not active yet. Your items are saved in this browser.</p>
+              <button type="button" className="cart-checkout-button" onClick={startCheckout} disabled={checkoutLoading || !cashfreeReady}>{checkoutLoading ? "CONNECTING TO CASHFREE..." : !cashfreeReady ? "LOADING PAYMENT..." : "PROCEED TO CHECKOUT ↗"}</button>
+              {checkoutError && <p className="auth-error" role="alert">{checkoutError}</p>}
+              <p className="cart-checkout-note">Secure checkout powered by Cashfree. Sign in is required to place an order.</p>
             </aside>
           </div>
         )}
