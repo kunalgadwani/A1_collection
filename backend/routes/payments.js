@@ -138,7 +138,7 @@ router.post("/create-order", requireCustomer, async (req, res) => {
         },
         order_meta: {
           return_url: `${frontendUrl}/payment/return?order_id={order_id}`,
-          notify_url: `${process.env.BACKEND_PUBLIC_URL || ""}/api/payments/webhook` || undefined,
+          ...(process.env.BACKEND_PUBLIC_URL ? { notify_url: `${process.env.BACKEND_PUBLIC_URL.replace(/\\/$/, "")}/api/payments/webhook` } : {}),
         },
         order_note: "A1 Collection online order",
       }),
