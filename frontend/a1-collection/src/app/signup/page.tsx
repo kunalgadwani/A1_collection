@@ -30,7 +30,8 @@ export default function SignupPage() {
       if (!response.ok) throw new Error(data.message || "Signup failed.");
       localStorage.setItem("a1_token", data.token);
       localStorage.setItem("a1_user", JSON.stringify(data.user));
-      router.push("/");
+      const next = new URLSearchParams(window.location.search).get("next");
+      router.push(next && next.startsWith("/") ? next : "/");
     } catch (err) {
       setError(err instanceof Error ? err.message : "Something went wrong.");
     } finally {
