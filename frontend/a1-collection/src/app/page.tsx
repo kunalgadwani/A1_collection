@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Image from "next/image";
+import DepthCarousel from "@/components/DepthCarousel";
 
 const categories = [
   { name: "Women", note: "Everyday elegance", image: "/images/women.png" },
@@ -21,19 +22,6 @@ const heroSlides = [
 
 export default function Home() {
   const [activeHero, setActiveHero] = useState(0);
-  const [incomingHero, setIncomingHero] = useState<number | null>(null);
-
-  useEffect(() => {
-    const slideshow = window.setInterval(() => {
-      setActiveHero((current) => {
-        const next = (current + 1) % heroSlides.length;
-        setIncomingHero(next);
-        return current;
-      });
-    }, 5000);
-
-    return () => window.clearInterval(slideshow);
-  }, []);
 
   return (
     <main className="storefront">
@@ -65,31 +53,27 @@ export default function Home() {
       </header>
 
       <section className="hero" aria-label="A1 Collection featured collection">
-        <Image
-          className="hero-image hero-slide hero-slide-active"
-          src={heroSlides[activeHero].image}
-          alt={heroSlides[activeHero].alt}
-          fill
-          priority={activeHero === 0}
-          sizes="100vw"
-        />
-        {incomingHero !== null && (
-          <Image
-            key={incomingHero}
-            className="hero-image hero-incoming"
-            src={heroSlides[incomingHero].image}
-            alt={heroSlides[incomingHero].alt}
-            fill
-            sizes="100vw"
-            onAnimationEnd={() => {
-              setActiveHero(incomingHero);
-              setIncomingHero(null);
-            }}
+        <div className="hero-depth-stage">
+          <DepthCarousel
+            items={heroSlides}
+            cardWidth={390}
+            cardHeight={620}
+            depth={150}
+            spread={112}
+            tilt={17}
+            perspective={1700}
+            visibleCards={3}
+            falloff={0.2}
+            blur={2}
+            duration={850}
+            autoplay
+            autoplayDelay={5000}
+            loop
+            showControls={false}
+            showIndicators
+            onChange={(index) => setActiveHero(index)}
+            className="hero-depth-carousel"
           />
-        )}
-        <div className={`hero-next-preview ${incomingHero !== null ? "hero-preview-transitioning" : ""}`} aria-label="Next featured look">
-          <Image src={heroSlides[incomingHero ?? ((activeHero + 1) % heroSlides.length)].image} alt="Next A1 Collection featured fashion look" fill sizes="280px" />
-          <span className="hero-preview-count">{String((((incomingHero ?? activeHero) + 1) % heroSlides.length) + 1).padStart(2, "0")} / 04</span>
         </div>
         <div className="hero-shade" />
         <div className="hero-copy">
